@@ -44,10 +44,14 @@ jobs:
       - name: Install Chromium for browser tests
         run: pnpm exec playwright install chromium
 
+      # Each step runs even when an earlier one failed, so one run shows them all.
       - run: pnpm test
       - run: pnpm e2e
+        if: ${{ !cancelled() }}
       - run: pnpm exec vite build
+        if: ${{ !cancelled() }}
 
       - name: Check the production bundle has no test shell
+        if: ${{ !cancelled() }}
         shell: bash
         run: "! grep -rl 'command not found' dist/assets"
